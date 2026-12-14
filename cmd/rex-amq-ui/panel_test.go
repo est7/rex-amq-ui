@@ -67,7 +67,7 @@ func TestPanelProgram(t *testing.T) {
 		t.Fatal(err)
 	}
 	gate, done := filepath.Join(dir, "go"), filepath.Join(dir, "done")
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	body := "#!/bin/sh\nhead -n 1 '" + fixture + "'\nwhile [ ! -e '" + gate + "' ]; do sleep 0.02; done\n" +
 		"tail -n +2 '" + fixture + "'\ntouch '" + done + "'\nexec sleep 60\n"
 	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
@@ -195,7 +195,7 @@ func TestPanelProgramDrillDownStreamSwitch(t *testing.T) {
 		t.Fatal(err)
 	}
 	callsFile := filepath.Join(dir, "calls.log")
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	body := fmt.Sprintf(`#!/bin/sh
 echo "$*" >> '%s'
 sess=""
@@ -418,7 +418,7 @@ func TestPanelProgramOutOfOrderEnterEscKeepsHubLive(t *testing.T) {
 	firstHub := filepath.Join(dir, "first-hub")
 	gen2Ready := filepath.Join(dir, "gen2-ready")
 	releaseLive := filepath.Join(dir, "release-live")
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	body := fmt.Sprintf(`#!/bin/sh
 echo "$*" >> '%s'
 sess=""

@@ -9,7 +9,7 @@ import (
 // EnvelopeError is the adapter refusing a run before it connects: the one
 // `{"ok":false,"v":2,"error":{…}}` line `stream panel` writes instead of
 // frames when its arguments are wrong or its guard refuses the caller
-// (rex-amq-adapter spec §3.3, codes in §3.4). Code is the stable part;
+// (corex spec §3.3, codes in §3.4). Code is the stable part;
 // Message is for the human.
 type EnvelopeError struct {
 	Code      string
@@ -21,7 +21,7 @@ type EnvelopeError struct {
 }
 
 func (e *EnvelopeError) Error() string {
-	s := fmt.Sprintf("rex-amq-adapter refused: %s: %s", e.Code, e.Message)
+	s := fmt.Sprintf("corex refused: %s: %s", e.Code, e.Message)
 	if e.NextAction != "" {
 		s += " (next: " + e.NextAction + ")"
 	}

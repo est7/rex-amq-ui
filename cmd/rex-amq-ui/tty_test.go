@@ -42,7 +42,7 @@ func TestPanelOnATerminal(t *testing.T) {
 	}
 	dir := t.TempDir()
 	fixture, _ := filepath.Abs(filepath.Join("..", "..", "testdata", "panel", "edited-crew-attention.ndjson"))
-	fake := filepath.Join(dir, "rex-amq-adapter")
+	fake := filepath.Join(dir, "corex")
 	if err := os.WriteFile(fake, []byte("#!/bin/sh\ncat '"+fixture+"'\nexec sleep 60\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
