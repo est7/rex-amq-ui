@@ -173,10 +173,10 @@ func snapshotLine(stream, label string) string {
 }
 
 func TestStreamConnectsOnSnapshotAndForwardsFramesInOrder(t *testing.T) {
-	h := newHarness(t, &Stream{Bin: "/x/rex-amq-adapter", Session: "session:x", Env: []string{"PATH=/fake"}})
+	h := newHarness(t, &Stream{Bin: "/x/corex", Session: "session:x", Env: []string{"PATH=/fake"}})
 	h.status(Connecting)
 	p := h.proc()
-	if want := []string{"/x/rex-amq-adapter", "stream", "panel", "--session", "session:x"}; !slices.Equal(p.args, want) || !slices.Equal(p.env, []string{"PATH=/fake"}) {
+	if want := []string{"/x/corex", "stream", "panel", "--session", "session:x"}; !slices.Equal(p.args, want) || !slices.Equal(p.env, []string{"PATH=/fake"}) {
 		t.Fatalf("run %v env %v", p.args, p.env)
 	}
 	p.write(t, snapshotLine("s1", "epic"))
@@ -351,7 +351,7 @@ func TestStreamPanelArgv(t *testing.T) {
 }
 
 // envelopeAdapter writes an adapter that prints the recorded envelope
-// fixture (testdata/envelope, from rex-amq-adapter stream panel) and exits
+// fixture (testdata/envelope, recorded from stream panel) and exits
 // with code, as the v2 adapter does when it refuses a run before connecting.
 func envelopeAdapter(t *testing.T, fixture string, code int) string {
 	t.Helper()
@@ -359,7 +359,7 @@ func envelopeAdapter(t *testing.T, fixture string, code int) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(t.TempDir(), "rex-amq-adapter")
+	script := filepath.Join(t.TempDir(), "corex")
 	body := fmt.Sprintf("#!/bin/sh\ncat '%s'\nexit %d\n", abs, code)
 	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
@@ -414,7 +414,7 @@ func TestPreConnectEnvelope(t *testing.T) {
 	if errors.Is(u.Err, ErrSchema) {
 		t.Fatalf("the refusal was read as a frame: %v", u.Err)
 	}
-	if msg := u.Err.Error(); !strings.Contains(msg, "guard_denied") || !strings.Contains(msg, "this command is the human's") {
+	if msg := u.Err.Error(); !strings.Contains(msg, "corex refused: guard_denied") || !strings.Contains(msg, "this command is the human's") {
 		t.Fatalf("status text %q", msg)
 	}
 }
@@ -434,7 +434,7 @@ func TestPreConnectUsage(t *testing.T) {
 	if refusal.Code != "usage" || refusal.Message != "unknown flag --bogus" || refusal.NextAction != next {
 		t.Fatalf("refusal %+v", refusal)
 	}
-	if msg := u.Err.Error(); !strings.Contains(msg, "usage: unknown flag --bogus") || !strings.Contains(msg, next) {
+	if msg := u.Err.Error(); !strings.Contains(msg, "corex refused: usage: unknown flag --bogus") || !strings.Contains(msg, next) {
 		t.Fatalf("status text %q", msg)
 	}
 }
@@ -502,9 +502,9 @@ func TestStreamRunsARealProcess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	body := "#!/bin/sh\n" +
-		"[ \"$1 $2\" = \"stream panel\" ] || { echo \"usage: rex-amq-adapter <command>\" >&2; exit 2; }\n" +
+		"[ \"$1 $2\" = \"stream panel\" ] || { echo \"usage: corex <command>\" >&2; exit 2; }\n" +
 		"head -n 1 '" + abs + "'\n" +
 		"trap 'exit 0' TERM\n" +
 		"while :; do sleep 0.1; done\n"
@@ -555,7 +555,7 @@ func TestStreamRunsARealProcess(t *testing.T) {
 	go func() { done <- old.Run(ctx, out) }()
 	expect(Connecting)
 	u := (<-out).(StatusUpdate)
-	if u.Status != Reconnecting || u.Err == nil || !strings.Contains(u.Err.Error(), "exit status 2") || !strings.Contains(u.Err.Error(), "usage: rex-amq-adapter") {
+	if u.Status != Reconnecting || u.Err == nil || !strings.Contains(u.Err.Error(), "exit status 2") || !strings.Contains(u.Err.Error(), "usage: corex") {
 		t.Fatalf("%#v", u)
 	}
 	cancel()

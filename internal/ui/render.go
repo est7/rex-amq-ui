@@ -242,7 +242,7 @@ func (m Model) footer(c *canvas) {
 func (m Model) waiting(c *canvas) {
 	p := m.pal
 	c.blank()
-	c.add(Span{Text: "  Waiting for rex-amq-adapter…", Fg: p.Muted})
+	c.add(Span{Text: "  Waiting for corex…", Fg: p.Muted})
 	if m.status.Err != nil {
 		c.add(Span{Text: "  " + m.status.Err.Error(), Fg: p.Faint})
 		if m.status.RetryIn > 0 {

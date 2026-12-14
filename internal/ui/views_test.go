@@ -325,14 +325,14 @@ func TestViewMapping(t *testing.T) {
 		}
 		fresh := New(Deps{Clock: fixtures["recorded-bare"]}, Options{})
 		fresh = step(t, fresh, tea.WindowSizeMsg{Width: w, Height: h})
-		fresh = step(t, fresh, adapter.StatusUpdate{Status: adapter.Reconnecting, Err: errors.New("adapter: rex-amq-adapter not found")})
-		if f := fresh.Frame(); !contains(f, "Waiting for rex-amq-adapter") || !contains(f, "not found") {
+		fresh = step(t, fresh, adapter.StatusUpdate{Status: adapter.Reconnecting, Err: errors.New("adapter: corex not found")})
+		if f := fresh.Frame(); !contains(f, "Waiting for corex") || !contains(f, "not found") {
 			t.Fatalf("\n%s", plain(f))
 		}
 		refused := New(Deps{Clock: fixtures["recorded-bare"]}, Options{})
 		refused = step(t, refused, tea.WindowSizeMsg{Width: w, Height: h})
 		refused = step(t, refused, adapter.StatusUpdate{Status: adapter.Refused, Err: &adapter.EnvelopeError{Code: "guard_denied", Message: "this command is the human's"}})
-		if f := refused.Frame(); !strings.Contains(lines(f)[1], "✕ Refused") || !contains(f, "guard_denied: this command is the human's") || contains(f, "retrying in") {
+		if f := refused.Frame(); !strings.Contains(lines(f)[1], "✕ Refused") || !contains(f, "corex refused: guard_denied: this command is the human's") || contains(f, "retrying in") {
 			t.Fatalf("\n%s", plain(f))
 		}
 	})

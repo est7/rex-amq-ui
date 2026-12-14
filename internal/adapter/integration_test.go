@@ -10,7 +10,7 @@ import (
 )
 
 // fakeRex answers the three reads the adapter's panel stream makes of Rex
-// (rex-amq-adapter internal/rex/rex.go: Whoami, ListBlocks, InspectSession),
+// (corex internal/rex/rex.go: Whoami, ListBlocks, InspectSession),
 // after the global flags it puts first. Anything else fails loudly.
 const fakeRex = `#!/bin/sh
 while [ $# -gt 0 ]; do
@@ -28,20 +28,20 @@ case "$1 $2" in
 esac
 `
 
-// TestAdapterPanelIntegration runs the adapter named by REX_AMQ_ADAPTER_BIN
+// TestAdapterPanelIntegration runs the adapter named by COREX_BIN
 // (only that one: it does not resolve) as the human's panel would, isolated
 // from every live Rex session and adapter state: env -i style, a fake rex
 // first on PATH, an empty adapter home seeded with a crew claim and a
 // lifecycle. A binary that is broken or has no panel fails the test.
 func TestAdapterPanelIntegration(t *testing.T) {
-	bin := os.Getenv("REX_AMQ_ADAPTER_BIN")
+	bin := os.Getenv("COREX_BIN")
 	if bin == "" {
-		t.Skip("REX_AMQ_ADAPTER_BIN is not set; build rex-amq-adapter and point it there")
+		t.Skip("COREX_BIN is not set; build corex and point it there")
 	}
 	dir := t.TempDir()
 	fakeBin, home, state := filepath.Join(dir, "bin"), filepath.Join(dir, "home"), filepath.Join(dir, "state")
 	const session = "session:01a1e4aa-0000-7000-8000-0000000000f1"
-	sessionDir := filepath.Join(state, "amq-root", "extensions", "rex-amq-adapter", "sessions", strings.ReplaceAll(session, ":", "_"))
+	sessionDir := filepath.Join(state, "amq-root", "extensions", "corex", "sessions", strings.ReplaceAll(session, ":", "_"))
 	for _, d := range []string{fakeBin, home, sessionDir} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			t.Fatal(err)
@@ -57,7 +57,7 @@ func TestAdapterPanelIntegration(t *testing.T) {
 	write(filepath.Join(sessionDir, "crew.json"), `{"crew":"it-crew","claimed_by":"claude-1","claimed_at":"2026-11-16T11:50:00Z"}`, 0o644)
 	write(filepath.Join(sessionDir, "lifecycle.json"), `{"session_id":"`+session+`","name":"rex-amq-ui-it","state":"opened","updated_at":"2026-11-16T11:50:00Z"}`, 0o644)
 
-	s := &Stream{Bin: bin, Session: session, Env: []string{"PATH=" + fakeBin + ":/usr/bin:/bin", "HOME=" + home, "REX_AMQ_ADAPTER_HOME=" + state}}
+	s := &Stream{Bin: bin, Session: session, Env: []string{"PATH=" + fakeBin + ":/usr/bin:/bin", "HOME=" + home, "COREX_HOME=" + state}}
 	ctx, cancel := context.WithCancel(context.Background())
 	out := make(chan Update, 64)
 	done := make(chan error, 1)

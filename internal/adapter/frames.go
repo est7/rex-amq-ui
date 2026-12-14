@@ -1,4 +1,4 @@
-// Package adapter reads `rex-amq-adapter stream panel`: it finds the adapter
+// Package adapter reads `corex stream panel`: it finds the adapter
 // binary, runs the stream and restarts it when it ends (Stream), decodes its
 // NDJSON frames (DecodeFrame), the failure envelope a refused run starts
 // with (EnvelopeError), and folds the frames into the panel's projection
@@ -6,7 +6,7 @@
 // stdout and never sends, reads, or marks mail.
 //
 // The wire types mirror the adapter's (internal/app/events.go, panel.go,
-// view.go, cockpit.go and internal/core/project.go in rex-amq-adapter, frame
+// view.go, cockpit.go and internal/core/project.go in corex, frame
 // schema 1). Decoding is a tolerant reader: unknown fields are ignored, and a
 // frame of an unknown type or entity decodes as Unknown, so a newer adapter
 // that adds either still streams.

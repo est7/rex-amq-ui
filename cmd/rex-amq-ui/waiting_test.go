@@ -24,7 +24,7 @@ func fakeAdapter(t *testing.T, fixture string) (bin, argsFile string) {
 		t.Fatal(err)
 	}
 	argsFile = filepath.Join(dir, "args")
-	bin = filepath.Join(dir, "rex-amq-adapter")
+	bin = filepath.Join(dir, "corex")
 	body := "#!/bin/sh\necho \"$@\" > '" + argsFile + "'\ncat '" + path + "'\nexec sleep 60\n"
 	if err := os.WriteFile(bin, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
@@ -45,7 +45,7 @@ func envelopeFixture(t *testing.T, name string) string {
 // writeAdapter writes an adapter whose whole script is body.
 func writeAdapter(t *testing.T, body string) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "rex-amq-adapter")
+	bin := filepath.Join(t.TempDir(), "corex")
 	if err := os.WriteFile(bin, []byte("#!/bin/sh\n"+body), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -271,6 +271,28 @@ func TestWaitingDispatch(t *testing.T) {
 	}
 	if !strings.Contains(errb.String(), "rex-amq-ui waiting") {
 		t.Errorf("stderr %q", errb.String())
+	}
+}
+
+// TestWaitingResolvesCorexBinEnv verifies that omitting --adapter-bin resolves
+// corex via $COREX_BIN end-to-end.
+func TestWaitingResolvesCorexBinEnv(t *testing.T) {
+	bin, argsFile := fakeAdapter(t, "edited-crew-attention.ndjson")
+	t.Setenv("COREX_BIN", bin)
+	code, stdout, stderr := runWaitingTest(t, []string{"--json", "--session", "session:s"}, nil, 5*time.Second)
+	if code != 0 {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	w := decodeWaiting(t, stdout)
+	if w.Session != "session:s" || len(w.Members) != 2 {
+		t.Fatalf("unexpected waiting output: %+v", w)
+	}
+	raw, err := os.ReadFile(argsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := strings.TrimSpace(string(raw)); a != "stream panel --session session:s" {
+		t.Errorf("adapter argv %q", a)
 	}
 }
 

@@ -114,7 +114,7 @@ func runWaiting(args []string, getenv func(string) string, stdout, stderr io.Wri
 	fs.SetOutput(stderr)
 	asJSON := fs.Bool("json", false, "print one JSON line (required: it is the only format)")
 	session := fs.String("session", "", "Rex session `S` (default: $REX_SESSION)")
-	adapterBin := fs.String("adapter-bin", "", "rex-amq-adapter binary `path` (default: $REX_AMQ_ADAPTER_BIN, Homebrew, then PATH)")
+	adapterBin := fs.String("adapter-bin", "", "corex binary `path` (default: $COREX_BIN, Homebrew, then PATH)")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "usage: rex-amq-ui waiting --json [flags]")
 		fmt.Fprintln(stderr, "Print who in the session waits on the human, from the adapter's first snapshot:")

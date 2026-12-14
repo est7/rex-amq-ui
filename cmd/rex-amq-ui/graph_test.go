@@ -139,7 +139,7 @@ func TestGraphTabProgram(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	if err := os.WriteFile(script, []byte("#!/bin/sh\ncat '"+fixture+"'\nexec sleep 60\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -259,7 +259,7 @@ func TestGraphTabProgramPanicCleansUp(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(dir, "rex-amq-adapter")
+	script := filepath.Join(dir, "corex")
 	if err := os.WriteFile(script, []byte("#!/bin/sh\ncat '"+fixture+"'\nexec sleep 60\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

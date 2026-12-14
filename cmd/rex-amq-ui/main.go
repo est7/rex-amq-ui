@@ -1,5 +1,5 @@
 // Command rex-amq-ui is the human's floating Crew and Cockpit panel for a Rex
-// session. It reads `rex-amq-adapter stream panel` and drives its own
+// session. It reads `corex stream panel` and drives its own
 // floating layer over Rex's control API.
 //
 //	rex-amq-ui [--session S] [--adapter-bin P] [--focus B] [--tab T] [--board]
@@ -57,7 +57,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	showVersion := fs.Bool("version", false, "print the version and exit")
 	session := fs.String("session", "", "watch Rex session `S` (default: $REX_SESSION)")
-	adapterBin := fs.String("adapter-bin", "", "rex-amq-adapter binary `path` (default: $REX_AMQ_ADAPTER_BIN, Homebrew, then PATH)")
+	adapterBin := fs.String("adapter-bin", "", "corex binary `path` (default: $COREX_BIN, Homebrew, then PATH)")
 	focus := fs.String("focus", "", "the pane `block` the human was in when the panel opened")
 	tab := fs.String("tab", "", "the tab to show first: "+strings.Join(apc.Tabs, ", "))
 	board := fs.Bool("board", false, "the layer starts at Board size")
@@ -382,7 +382,7 @@ func runOpen(args []string, getenv func(string) string, cacheDir string, stdout,
 	session := fs.String("session", "", "open the panel in Rex session `S` (default: $REX_SESSION)")
 	tab := fs.String("tab", "", "the tab to show: "+strings.Join(apc.Tabs, ", "))
 	board := fs.Bool("board", false, "open at Board size (centred, 88%) instead of Drawer (right, 42%)")
-	adapterBin := fs.String("adapter-bin", "", "rex-amq-adapter binary `path` the panel runs")
+	adapterBin := fs.String("adapter-bin", "", "corex binary `path` the panel runs")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "usage: rex-amq-ui open [flags]")
 		fmt.Fprintln(stderr, "Open the session's rex-amq-ui panel in a floating layer of its active window, or")

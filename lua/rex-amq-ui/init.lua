@@ -25,7 +25,7 @@ local checks = {
   toggle_key = { "a shortcut or false", function(v) return v == false or (type(v) == "string" and v ~= "") end },
   waiting_key = { "a shortcut or false", function(v) return v == false or (type(v) == "string" and v ~= "") end },
   bin = { "a path to the rex-amq-ui binary", function(v) return v == false or (type(v) == "string" and v ~= "") end },
-  adapter_bin = { "a path to rex-amq-adapter", function(v) return v == false or (type(v) == "string" and v ~= "") end },
+  adapter_bin = { "a path to corex", function(v) return v == false or (type(v) == "string" and v ~= "") end },
   board = { "true or false", function(v) return type(v) == "boolean" end },
 }
 

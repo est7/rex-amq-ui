@@ -232,7 +232,7 @@ setup_fails("key of wrong type", { toggle_key = 1 }, "rex-amq-ui: toggle_key mus
 setup_fails("empty key", { waiting_key = "" }, "rex-amq-ui: waiting_key must be")
 setup_fails("board not boolean", { board = "yes" }, "rex-amq-ui: board must be true or false")
 setup_fails("empty bin", { bin = "" }, "rex-amq-ui: bin must be")
-setup_fails("adapter_bin of wrong type", { adapter_bin = true }, "rex-amq-ui: adapter_bin must be")
+setup_fails("adapter_bin of wrong type", { adapter_bin = true }, "rex-amq-ui: adapter_bin must be a path to corex")
 setup_fails("options not a table", "cmd+a", "rex-amq-ui: setup takes a table")
 
 -- toggle --------------------------------------------------------------------------------
@@ -259,9 +259,9 @@ do -- board and adapter_bin reach the launcher
   local w = toggle({
     calls = { ["session.view"] = view("w1", { { id = "w1", focused = "block:a", tiled = { "block:a" } } }) },
     exec = function() return ran('{"layer_id":"layer:new","block_id":"block:p"}') end,
-  }, { bin = BIN, board = true, adapter_bin = "/x/rex-amq-adapter" })
+  }, { bin = BIN, board = true, adapter_bin = "/x/corex" })
   same("open passes --board and --adapter-bin", w,
-    { "session.view ", "exec " .. BIN .. " open --board --session " .. S .. " --adapter-bin /x/rex-amq-adapter" })
+    { "session.view ", "exec " .. BIN .. " open --board --session " .. S .. " --adapter-bin /x/corex" })
 end
 
 do -- the launcher fails: a log line, no error raised

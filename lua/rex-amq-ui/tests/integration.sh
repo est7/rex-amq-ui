@@ -34,17 +34,17 @@ cat >"$tmp/rex-amq-ui" <<EOF
 HOME="$tmp/home" XDG_CACHE_HOME="$tmp/cache" exec "$tmp/rex-amq-ui-bin" "\$@"
 EOF
 chmod +x "$tmp/rex-amq-ui"
-cat >"$tmp/rex-amq-adapter" <<EOF
+cat >"$tmp/corex" <<EOF
 #!/bin/sh
 cat "$tmp/stream.ndjson"
 exec sleep 30
 EOF
-chmod +x "$tmp/rex-amq-adapter"
+chmod +x "$tmp/corex"
 cat >"$tmp/fixture.lua" <<EOF
 -- Loaded by rex do; returns nothing, since rex do prints a script's result.
 dofile("$root/lua/rex-amq-ui/init.lua").setup{
   toggle_key = false, waiting_key = false,
-  bin = "$tmp/rex-amq-ui", adapter_bin = "$tmp/rex-amq-adapter",
+  bin = "$tmp/rex-amq-ui", adapter_bin = "$tmp/corex",
 }
 EOF
 
