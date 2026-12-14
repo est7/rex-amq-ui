@@ -2,7 +2,7 @@
 
 A floating Crew and Cockpit panel for a [Rex](https://www.superlogical.com/rex) session. Press `Cmd+Shift+A` to see who is in the session, what they are doing, the mail between them, and what waits on you. Press `Cmd+Shift+U` to jump straight to the agent that waits.
 
-It reads the session from `rex-amq-adapter stream panel` and drives its own Rex floating layer over Rex's control API. It only reads: it never sends, reads, or marks mail, never starts, wakes, adopts, or retires an agent, and never touches Git.
+It reads the session from `corex stream panel` and drives its own Rex floating layer over Rex's control API. It only reads: it never sends, reads, or marks mail, never starts, wakes, adopts, or retires an agent, and never touches Git.
 
 ## What it is
 
@@ -24,14 +24,14 @@ The panel has five tabs:
 ## Requirements
 
 - macOS and Rex with control API revision 13 (tested with Rex 0.1.0-preview.18).
-- `rex-amq-adapter` v0.24.0 or later, the first release with `stream panel` (its v:2 command set). An older adapter has no `stream` command: it exits 2 with its usage text. The panel then shows `◌ Reconnecting` with that exit status and the end of the usage text, and keeps retrying; `waiting` prints the same error on stderr and exits 1. The panel looks for the adapter in this order: `$REX_AMQ_ADAPTER_BIN`, then `/opt/homebrew/opt/rex-amq-adapter/bin/rex-amq-adapter`, then `PATH`. `--adapter-bin` (or the plugin's `adapter_bin` option) overrides all three. When the adapter refuses to stream (its guard turns away an agent's pane or session, or it does not know an argument), the panel shows `✕ Refused` with the adapter's error code, message, and suggested next command, and `waiting` prints them on stderr. The panel tries again only when the adapter marks the refusal retryable; otherwise fix the cause and reopen the panel (`Q`, then the toggle key).
+- `corex` v0.37.0 or later (with `stream panel`, its v:2 command set). An older or incompatible binary without `stream` exits 2 with its usage text: the panel then shows `◌ Reconnecting` with that exit status and the end of the usage text, and keeps retrying; `waiting` prints the same error on stderr and exits 1. The panel looks for the adapter in this order: `$COREX_BIN`, then `/opt/homebrew/opt/corex/bin/corex`, then `PATH`. `--adapter-bin` (or the plugin's `adapter_bin` option) overrides all three. When `corex` refuses to stream (its guard turns away an agent's pane or session, or it does not know an argument), the panel shows `✕ Refused` with the adapter's error code, message, and suggested next command, and `waiting` prints them on stderr. The panel tries again only when the adapter marks the refusal retryable; otherwise fix the cause and reopen the panel (`Q`, then the toggle key).
 - Go 1.27 to build it.
 - Optional for Kitty image mode on the Graph tab: a terminal that reads Kitty graphics from temporary files (`t=t`) and sends SGR pixel mouse reports (mode 1016). Without them — or if the terminal does not delete read `t=t` files — the Graph tab automatically uses its zero-temp-file Unicode/TUI topology (see [docs/design.md](docs/design.md#graph-renderer)).
 - Optional: `md-viewer` to read a full hand-back or mail message (`o`). Without it the panel opens a read-only copy in `$EDITOR`.
 
 ## How to install
 
-Install from Homebrew (pulls in `est7/tap/rex-amq-adapter` as well):
+Install from Homebrew (pulls in `est7/tap/corex` as well):
 
 ```sh
 brew install est7/tap/rex-amq-ui
@@ -71,7 +71,7 @@ dofile(".../rex-amq-ui/lua/rex-amq-ui/init.lua").setup{
   toggle_key = "cmd+shift+a",  -- false to bind "amqui_toggle" yourself
   waiting_key = "cmd+shift+u", -- false to bind "amqui_waiting" yourself
   bin = false,                 -- path to rex-amq-ui; else $REX_AMQ_UI_BIN, else your login shell's PATH
-  adapter_bin = false,         -- path to rex-amq-adapter, passed to the panel as --adapter-bin
+  adapter_bin = false,         -- path to corex, passed to the panel as --adapter-bin
   board = false,               -- open new panels as a Board instead of a Drawer
 }
 ```
@@ -164,7 +164,7 @@ go test -race ./...                                    # headless: fake Rex cont
 luajit lua/rex-amq-ui/tests/run.lua                    # the plugin, against a stub rex global
 lua/rex-amq-ui/tests/traps.sh                          # integration.sh cleans up when interrupted (fake rex, no server)
 lua/rex-amq-ui/tests/integration.sh                    # live: needs a running local Rex server
-REX_AMQ_ADAPTER_BIN=/path/to/rex-amq-adapter go test -run TestAdapterPanelIntegration ./internal/adapter
+COREX_BIN=/path/to/corex go test -run TestAdapterPanelIntegration ./internal/adapter
 ```
 
 `go test` and the Lua harness never touch Rex. `integration.sh` builds the binary and creates its own Rex session, which it kills on exit. It drives the plugin there through `rex do`, with a fake adapter that replays `testdata/panel` streams. It never selects that session in the app, reloads your config, or touches another session. An interrupted run (Ctrl-C, `TERM`, `HUP`) still kills the session. The last command runs the panel's stream against a real adapter build. The Graph tab's frames are compared with reference PNGs in `testdata/graph` and `testdata/raster`, and its text with `testdata/golden`; `go test ./internal/graph ./internal/raster ./internal/ui -update` rewrites them after an intended change.
