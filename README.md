@@ -31,7 +31,7 @@ The panel has five tabs:
 
 ## How to install
 
-Install from Homebrew (pulls in `est7/tap/corex` as well):
+Install from Homebrew (pulls in `loaful/tap/corex` as well):
 
 ```sh
 brew install est7/tap/rex-amq-ui
