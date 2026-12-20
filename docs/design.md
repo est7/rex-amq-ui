@@ -12,7 +12,7 @@ What rex-amq-ui never does:
 - It never starts, wakes, adopts, or retires an agent.
 - It never changes a repository's working tree or Git state.
 
-The adapter enforces the other side of this boundary. `stream panel` refuses a harness session's environment (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID`, `PI_SESSION_ID`, `ANTIGRAVITY_CONVERSATION_ID`), an agent's pane, an agent's process tree, and `ME_UNATTENDED=1`, so only a human's terminal (the panel's own block, or the plugin's command run by the Rex server) can read it. Its refusal is a `guard_denied` failure envelope with `retryable:false` (see Data flow, Streaming).
+The adapter enforces the other side of this boundary. `stream panel` refuses a harness session's environment (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID`, `PI_SESSION_ID`, `ANTIGRAVITY_CONVERSATION_ID`), an agent's pane, an agent's process tree, and the delegated lane (`ME_LANE=delegated`; any non-empty `ME_LANE` counts), so only a human's terminal (the panel's own block, or the plugin's command run by the Rex server) can read it. Its refusal is a `guard_denied` failure envelope with `retryable:false` (see Data flow, Streaming).
 
 ## Parts
 
